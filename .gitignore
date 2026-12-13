@@ -1,0 +1,9 @@
+# Fichiers de compilation .NET
+bin/
+obj/
+
+# Fichiers des éditeurs
+.vs/
+.vscode/
+.idea/
+*.user
