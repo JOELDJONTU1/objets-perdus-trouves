@@ -45,4 +45,36 @@ public class PageDeclaration
         if (string.IsNullOrWhiteSpace(description)) manquants.Add("description");
         return manquants;
     }
+
+    /// <summary>SCRUM-40 – message 1 : declarer(categorie, lieu, date, description).</summary>
+    /// <param name="categorie">Catégorie de l'objet.</param>
+    /// <param name="lieu">Lieu présumé, ou <c>null</c> s'il est inconnu.</param>
+    /// <param name="date">Date approximative de la perte.</param>
+    /// <param name="description">Description libre.</param>
+    /// <param name="couleur">Couleur de l'objet (facultative).</param>
+    /// <returns>Le message affiché à l'étudiant.</returns>
+    public string Declarer(Categorie? categorie, Lieu? lieu, DateTime? date, string? description,
+                           string couleur = "")
+    {
+        var manquants = ValiderChamps(categorie, date, description);               // 2 : validerChamps
+
+        // Fragment alt – [champ obligatoire manquant] : rien n'est créé ni enregistré
+        if (manquants.Count > 0)
+            return "Champ manquant : " + string.Join(", ", manquants);              // 10
+
+        // Fragment alt – [champs valides]
+        var d = new DeclarationPerte(_etudiant, categorie!, lieu, date!.Value,
+                                     description!, couleur);                       // 3 : «create»
+        var numeroDeclaration = _bd.EnregistrerDeclaration(d);                     // 4 et 5
+        var listeCorrespondances = _moteur.Rechercher(d);                          // 6 et 7
+
+        var message = $"Déclaration enregistrée : numéro {numeroDeclaration}.";    // 9
+        // Fragment opt [correspondance trouvée]
+        if (listeCorrespondances.Count > 0)
+        {
+            d.Statut = StatutDeclaration.EnVerification;
+            message += " Vérification en cours : un objet semblable a été trouvé."; // 8
+        }
+        return message;
+    }
 }
