@@ -44,5 +44,30 @@ public class EspaceEtudiant
         bool validee = _bd.Correspondances.Any(c => c.Declaration == d
                                                  && c.Statut == StatutCorrespondance.Validee);
         return validee ? "Correspondance trouvée" : "En recherche";
+    
     }
+    /// <summary>
+    /// SCRUM-32 : extensions « Modifier » et « Annuler une déclaration » du DCU 2,
+    /// permises seulement si la déclaration est encore ouverte (condition des extend).
+    /// </summary>
+    /// <param name="numero">Numéro de la déclaration, par exemple « D-0001 ».</param>
+    /// <param name="nouvelleDescription">Nouvelle description, ou <c>null</c> pour annuler.</param>
+    /// <returns>Le message affiché à l'étudiant.</returns>
+    public string ModifierOuAnnuler(string numero, string? nouvelleDescription)
+    {
+        var d = MesDeclarations().FirstOrDefault(x => x.Numero == numero);
+        if (d == null)
+            return "Déclaration introuvable.";
+        if (d.Statut != StatutDeclaration.Ouverte)
+            return "Impossible : la déclaration n'est plus ouverte.";
+
+        if (nouvelleDescription == null)
+        {
+            d.Annuler();                                     // annuler()
+            return $"Déclaration {numero} annulée.";
+        }
+        d.Modifier(nouvelleDescription);                     // modifier(description)
+        return $"Déclaration {numero} modifiée.";
+    }
+
 }
