@@ -26,4 +26,25 @@ public class ConnexionEtudiant
     /// <returns><c>true</c> si le courriel se termine par le domaine du collège.</returns>
     public static bool EstCourrielDuCollege(string courriel) =>
         courriel.EndsWith(DomaineCollege, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Connecte un étudiant à son espace personnel avec <see cref="Utilisateur.SeConnecter"/>.</summary>
+    /// <param name="courriel">Courriel du collège.</param>
+    /// <param name="motDePasse">Mot de passe.</param>
+    /// <param name="etudiant">L'étudiant connecté, ou <c>null</c> en cas d'échec.</param>
+    /// <returns>Le message à afficher.</returns>
+    public string Connecter(string courriel, string motDePasse, out Etudiant? etudiant)
+    {
+        etudiant = null;
+
+        // Seuls les courriels du collège sont acceptés
+        if (!EstCourrielDuCollege(courriel))
+            return $"Utilisez votre courriel du collège ({DomaineCollege}).";
+
+        var compte = _bd.Utilisateurs.OfType<Etudiant>().FirstOrDefault(e => e.Courriel == courriel);
+        if (compte == null || !compte.SeConnecter(courriel, motDePasse))
+            return "Identifiants invalides.";
+
+        etudiant = compte;
+        return $"Bienvenue {etudiant.Nom} : accès à votre espace personnel.";
+    }
 }
